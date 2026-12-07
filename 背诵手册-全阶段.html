@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>全阶段背诵手册 · C语言 / Linux / 项目</title>
+<style>
+  @page { size: A4 portrait; margin: 15mm 12mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    font-size: 10.5pt; line-height: 1.55; color: #1a1a1a;
+    max-width: 100%; margin: 0 auto; padding: 0;
+  }
+  h1 { font-size: 20pt; margin: 0 0 6pt; text-align: center; }
+  h2 {
+    font-size: 15pt; margin: 0 0 10pt; padding: 5pt 8pt;
+    background: #eef2f7; border-left: 4px solid #345; page-break-after: avoid;
+  }
+  h3 { font-size: 12pt; margin: 12pt 0 5pt; page-break-after: avoid; }
+  p { margin: 4pt 0; }
+  .cover { text-align: center; padding-top: 25mm; page-break-after: always; }
+  .cover .sub { font-size: 12pt; color: #555; margin-top: 10pt; }
+  .cover .meta { font-size: 10pt; color: #777; margin-top: 30pt; }
+  .cover ul { text-align: left; display: inline-block; margin-top: 20pt; }
+  .section { page-break-before: always; }
+  .q { margin: 7pt 0; page-break-inside: avoid; }
+  .q .stem { font-weight: 600; }
+  .q .ans { margin: 2pt 0 0 16pt; color: #333; font-size: 10pt; }
+  .q .ans b { color: #a00; }
+  .box {
+    border: 1px solid #ccc; border-radius: 4px; padding: 6pt 9pt;
+    margin: 8pt 0; page-break-inside: avoid; background: #fafafa;
+  }
+  .warn { background: #fff6e8; border-left: 3px solid #d80; }
+  table { border-collapse: collapse; width: 100%; margin: 8pt 0; font-size: 9.5pt; }
+  th, td { border: 1px solid #bbb; padding: 4pt 6pt; text-align: left; vertical-align: top; }
+  th { background: #eef2f7; }
+  tr { page-break-inside: avoid; }
+  .chk { font-family: monospace; font-size: 12pt; }
+  .tag { font-size: 8.5pt; color: #666; }
+  .small { font-size: 9.5pt; color: #555; }
+  @media print {
+    body { font-size: 10pt; }
+    .noprint { display: none; }
+    a { color: inherit; text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <h1>全阶段背诵手册</h1>
+  <div class="sub">C 语言 · Linux 系统编程 · 简历项目一 / 项目二</div>
+  <div class="meta">整理日期：2026-12-07　｜　适用范围：面试前背诵与自查</div>
+  <ul>
+    <li>板块一：C 语言基础（9 模块 + 盲写重点 + 每日铁律）</li>
+    <li>板块二：Linux 系统编程（31 题）</li>
+    <li>板块三：简历项目一 · V4L2 摄像头（32 题）</li>
+    <li>板块四：简历项目二 · TCP 服务器（v1→v4+）</li>
+    <li>板块五：易错集锦（16 题）</li>
+    <li>板块六：背诵打卡表</li>
+  </ul>
+  <p class="small">用法：盖住答案口述，卡壳的题打 ⚠️，下一轮优先重背。☐ 为手写勾选框。</p>
+</div>
+
+<!-- ======================= 板块一 C语言 ======================= -->
+<div class="section">
+<h2>板块一　C 语言基础</h2>
+
+<h3>1.1 九大模块定位（一句话讲法）</h3>
+<table>
+<tr><th>模块</th><th>核心</th><th>面试讲法</th></tr>
+<tr><td>A 程序骨架 ch1–4</td><td>类型/补码/短路求值/隐式转换</td><td>整数用补码存；浮点不能直接 == 比；短路用于防御性判断</td></tr>
+<tr><td>B 函数 ch5–6</td><td>传值 vs 传指针、作用域、原型前置</td><td>C 只有传值，改外部变量就传地址（区别于 C++/Java 引用）</td></tr>
+<tr><td>C 数组 ch7–8</td><td>数组退化为指针、sizeof 区分</td><td>数组作参数退化为指针，函数里 sizeof 拿不到长度，必须显式传</td></tr>
+<tr><td>D 指针 ch9–11</td><td>地址/解引用、指针算术、函数指针</td><td>swap 必须传 &amp;a；指针 +1 走 sizeof(类型) 字节</td></tr>
+<tr><td>E 字符串 ch12</td><td>char* + \0，手写四个库函数</td><td>strlen 返 size_t；strcmp 返差值非 0/1；strncpy 手动补 \0</td></tr>
+<tr><td>F 结构体枚举 ch13–15</td><td>struct/typedef/箭头、enum、static 双义</td><td>enum 本质是 int；static 局部=跨调用寿命，static 全局=内部链接</td></tr>
+<tr><td>G 宏与多文件 ch16</td><td>文本替换、三括号、头文件守卫、extern</td><td>宏无类型检查，括号与副作用是两大坑；多文件靠 .h 声明 + 编译链接</td></tr>
+<tr><td>H 动态内存 ch16p3</td><td>malloc/realloc/free、NULL 检查</td><td>realloc 必须临时指针接，失败不丢原指针；free 后置 NULL</td></tr>
+<tr><td>I 链表 ch17–18</td><td>节点=数据+next，头插/尾插/删/查</td><td>删除/插入本质是改前驱的 next 指针</td></tr>
+<tr><td>J 文件 IO ch19</td><td>FILE*、fopen 模式、fread/fwrite</td><td>Windows 文本模式转 \n；二进制加 b；fwrite 返元素个数</td></tr>
+</table>
+
+<h3>1.2 必刷盲写题（★ = 曾致命/段错误/高频）</h3>
+
+<div class="q"><span class="chk">☐</span> <span class="stem">★1 手写 my_strcpy(char* dest, const char* src)</span>
+<div class="ans">逐字符拷到 \0；<b>返回 dest 首地址（char*）</b>，不是 void。</div></div>
+
+<div class="q"><span class="chk">☐</span> <span class="stem">★2 手写 my_strcmp</span>
+<div class="ans">逐字符比，返<b>首对差异的 ASCII 差值</b>，相等返 0；条件用 <b>&amp;&amp;</b> 不是 &amp;。</div></div>
+
+<div class="q"><span class="chk">☐</span> <span class="stem">★3 位运算四件套：置/清/翻/取第 n 位</span>
+<div class="ans">置 num|=(1u&lt;&lt;n)；清 <b>num&amp;=~(1u&lt;&lt;n)</b>（漏 ~ 就错）；翻 num^=(1u&lt;&lt;n)；取 (num&gt;&gt;n)&amp;1。</div></div>
+
+<div class="q"><span class="chk">☐</span> <span class="stem">★4 带参宏 SQR 双括号 + 副作用</span>
+<div class="ans">#define SQR(x) ((x)*(x))——<b>参数加括号 + 整体加括号</b>；不能传 ++i（文本替换多次求值→未定义行为）。</div></div>
+
+<div class="q"><span class="chk">☐</span> <span class="stem">★5 状态机：外层 switch(状态) + 内层 if(事件)</span>
+<div class="ans"><b>状态与事件绝不相加</b>（不写 switch(s+e)），两个维度分开处理。</div></div>
+
+<div class="q"><span class="chk">☐</span> <span class="stem">★6 链表尾插找尾的循环条件</span>
+<div class="ans">空表分支单独处理；找尾用 <b>while(p-&gt;next != NULL)</b>，用 p != NULL 会走到 NULL 后段错误。</div></div>
+
+<div class="q"><span class="chk">☐</span> <span class="stem">★7 综合项目 add() 必须入库</span>
+<div class="ans">填完结构体末尾要有 <b>arr[count] = x; count++;</b>，否则保存是空文件。</div></div>
+
+<h3>1.3 普通盲写题（隔周刷）</h3>
+<div class="q"><span class="chk">☐</span> 结构体最大值：标杆初值取 arr[0]，循环 if(arr[i].score &gt; max.score) max=arr[i]</div>
+<div class="q"><span class="chk">☐</span> 指针遍历结构体数组：用 -&gt; 访问，<b>必须显式 p++</b></div>
+<div class="q"><span class="chk">☐</span> 判奇偶：if(num &amp; 1)，<b>不要多挂 num&gt;0</b>（负奇数也要对）</div>
+<div class="q"><span class="chk">☐</span> 链表节点定义：数据用 int data，下一节点才用 struct Node* next（<b>不能自我值包含</b>）</div>
+<div class="q"><span class="chk">☐</span> 文件读回显：while(fgets(buf,sizeof(buf),fp)!=NULL) printf("%s",buf);</div>
+<div class="q"><span class="chk">☐</span> fclose 后置空：<b>fp = NULL;</b>（单等号）</div>
+<div class="q"><span class="chk">☐</span> 自定义类型先定义后使用：typedef struct{...} S; 放在所有函数之前</div>
+
+<div class="box warn">
+<b>1.4 每日铁律默写（1 分钟，只口述）</b>
+<p>① 指针遍历三件套：初值、条件、<b>前进 p++</b>（漏前进死循环）</p>
+<p>② 逻辑与 &amp;&amp; vs 按位 &amp; —— 别混</p>
+<p>③ 动态内存：malloc 判 NULL；大小 n*sizeof(类型)；realloc 临时指针接；free 后置 NULL</p>
+<p>④ 二进制 IO：模式 "wb"/"rb" 带 b；返回值检查 ==nmemb；读循环 while(fread(...)==1) <b>不用 feof</b></p>
+</div>
+</div>
+
+<!-- ======================= 板块二 Linux ======================= -->
+<div class="section">
+<h2>板块二　Linux 系统编程（31 题）</h2>
+
+<h3>2.1 进程与信号（Q1–Q6）</h3>
+<div class="q"><span class="chk">☐</span> <b>Q1 fork 原理和坑</b><div class="ans">写时复制 COW，缺页才拷贝；返回子 0 / 父 pid，<b>不能判断调度先后</b>；父子混用 printf 会重复输出（缓冲区复制）。</div></div>
+<div class="q"><span class="chk">☐</span> <b>Q2 子进程不回收 / 精确回收任意子进程</b><div class="ans">不 wait 变僵尸；waitpid(-1,&amp;st,WNOHANG) 非阻塞轮询；只调一次会漏回收。</div></div>
+<div class="q"><span class="chk">☐</span> <b>Q3 exec 做了什么</b><div class="ans">替换进程映像，PID 不变；execlp 末尾必须 NULL；成功后后续代码永不执行。</div></div>
+<div class="q"><span class="chk">☐</span> <b>Q4 SIGCHLD 异步回收 / 信号里能 printf 吗</b><div class="ans">SIG_IGN 让内核自动回收僵尸；<b>printf 非异步信号安全，不能在 handler 里调</b>。</div></div>
+<div class="q"><span class="chk">☐</span> <b>Q5 signal vs sigaction / 不可捕获信号</b><div class="ans">signal 不可靠、跨版本行为不一；sigaction 可靠可设 sa_mask/SA_RESTART；<b>SIGKILL/SIGSTOP 不可捕获忽略</b>；工程只用 sigaction。</div></div>
+<div class="q"><span class="chk">☐</span> <b>Q6 pause / 可重入 / 异步信号安全</b><div class="ans">pause 挂起直到信号；可重入函数不持有静态状态；信号 handler 只能调异步信号安全函数。</div></div>
+
+<h3>2.2 IPC（Q7–Q12）</h3>
+<div class="q"><span class="chk">☐</span> <b>Q7 匿名 pipe</b><div class="ans">亲缘进程、半双工，fd[0]读 fd[1]写；写满阻塞；<b>不关不用的 fd 收不到 EOF</b>。</div></div>
+<div class="q"><span class="chk">☐</span> <b>Q8 FIFO vs pipe</b><div class="ans">FIFO 有文件节点、无亲缘可用；open 阻塞直到读写两端都打开；删文件后已打开 fd 仍可通信。</div></div>
+<div class="q"><span class="chk">☐</span> <b>Q9 mmap 为什么最快 IPC</b><div class="ans"><b>拷贝次数最少</b>（映射同一物理页）；MAP_SHARED 才共享，MAP_PRIVATE 写时复制；offset 必须页对齐，越界触发 SIGBUS。</div></div>
+<div class="q"><span class="chk">☐</span> <b>Q10 System V 共享内存生命周期</b><div class="ans">shmget/shmat；<b>本身无同步，须配锁/信号量</b>；进程退出不自动删除，要 ipcrm 清理。</div></div>
+<div class="q"><span class="chk">☐</span> <b>Q11 消息队列特点</b><div class="ans">msgget/msgsnd/msgrcv，带消息类型；可按类型选择性接收；队列有上限，发满阻塞。</div></div>
+<div class="q"><span class="chk">☐</span> <b>Q12 IPC 选型口诀</b><div class="ans">亲缘简单选 pipe；无亲缘流式选 FIFO；大数据低延迟选 mmap；带类型消息选 msg；计数同步选 sem。</div></div>
+
+<h3>2.3 线程与同步（Q13–Q19）</h3>
+<div class="q"><span class="chk">☐</span> <b>Q13 线程 vs 进程，私有/共享什么</b><div class="ans">进程资源独立、开销大；线程共享地址空间/全局变量/堆/fd表/工作目录，<b>私有栈/寄存器/TLS/errno</b>；不加锁读写共享变量→数据竞争。</div></div>
+<div class="q"><span class="chk">☐</span> <b>Q14 mutex 坑</b><div class="ans">必须初始化；禁止重复解锁；异常分支易忘解锁。</div></div>
+<div class="q"><span class="chk">☐</span> <b>Q15 trylock</b><div class="ans">拿不到返 EBUSY 不阻塞；<b>只有拿到锁才能 unlock</b>；失败空转浪费 CPU。</div></div>
+<div class="q"><span class="chk">☐</span> <b>Q16 rwlock 坑</b><div class="ans">多读少写；读锁不能升级写锁（死锁）；持续读会让写线程饥饿。</div></div>
+<div class="q"><span class="chk">☐</span> <b>Q17 条件变量为什么配 mutex + while</b><div class="ans">cond 必须与 mutex 配合；<b>判断必须 while 防虚假唤醒</b>；没加锁就 wait 直接崩溃。</div></div>
+<div class="q"><span class="chk">☐</span> <b>Q18 semaphore 选型 / sem_init 参数</b><div class="ans">计数同步、生产者消费者、限流；<b>sem_init 第二参 0=线程间共享</b>；初值设错逻辑错乱。System V sem 独特价值=信号量集+semop 原子多操作+SEM_UNDO。</div></div>
+<div class="q"><span class="chk">☐</span> <b>Q19 死锁四条件 + 解法</b><div class="ans">互斥、占有且等待、不可剥夺、循环等待；破坏任一即可；<b>优先级：定序加锁 &gt; trylock 回退 &gt; 一次性申请全部</b>。</div></div>
+
+<h3>2.4 网络与并发模型（Q20–Q25）</h3>
+<div class="q"><span class="chk">☐</span> <b>Q20 TCP 服务器流程</b><div class="ans">socket→setsockopt(SO_REUSEADDR)→bind→listen→accept→read/write；网络字节序大端 htons/htonl；不开 SO_REUSEADDR 时 TIME_WAIT 阶段无法重启。</div></div>
+<div class="q"><span class="chk">☐</span> <b>Q21 UDP vs TCP</b><div class="ans">TCP 面向连接、字节流、可靠；UDP 无连接、数据报；<b>TCP recv==0 是对端关闭，UDP recv==0 只是空报文</b>；UDP 无粘包，一次 recv 一个完整报文。</div></div>
+<div class="q"><span class="chk">☐</span> <b>Q22 粘包/分包 + 解法</b><div class="ans">TCP 字节流不保留应用消息边界；解法：定长（浪费空间）/ 长度字段（先读完整 header 再按长度读）/ 分隔符（不能含分隔符、不适合二进制）。</div></div>
+<div class="q"><span class="chk">☐</span> <b>Q23 select/poll/epoll 三维度</b><div class="ans">select fd 上限 1024、全量拷贝、遍历 O(n)；poll 无上限但仍全量拷贝+O(n)；<b>epoll 内核维护就绪链表，只返就绪 fd</b>，适合海量 fd。</div></div>
+<div class="q"><span class="chk">☐</span> <b>Q24 LT vs ET / ET 为什么非阻塞+读到 EAGAIN</b><div class="ans">LT 就绪就持续通知；ET 只在状态变化通知一次。ET 一次没读完剩余数据不再通知→丢数据，所以循环读到 EAGAIN；<b>阻塞 fd 读空会挂起线程</b>（不是死锁），所以必须非阻塞。</div></div>
+<div class="q"><span class="chk">☐</span> <b>Q25 并发模型演进</b><div class="ans">多进程 → 一连接一线程 → 线程池 → IO 多路复用 → epoll + 线程池（工业主流）。</div></div>
+
+<h3>2.5 高频八股（Q26–Q31）</h3>
+<div class="q"><span class="chk">☐</span> <b>Q26 三次握手 / 第三次能带数据吗</b><div class="ans">SYN → SYN+ACK → ACK；<b>第三次可以带数据</b>（此时客户端已 ESTABLISHED），<b>有风险的是第一次 SYN 带数据</b>（SYN flood/重放）。</div></div>
+<div class="q"><span class="chk">☐</span> <b>Q27 四次挥手 / 为什么 2MSL</b><div class="ans">TCP 全双工双向独立关闭；主动关闭方进 TIME_WAIT；2MSL 两理由：<b>①最后 ACK 丢了能重发 FIN ②本次连接报文消散，不干扰同四元组新连接</b>（术语是"四元组"）。</div></div>
+<div class="q"><span class="chk">☐</span> <b>Q28 TCP 可靠传输靠什么</b><div class="ans">序号、确认应答、超时重传、滑动窗口（流量控制）、拥塞控制；丢包乱序靠序号重排。</div></div>
+<div class="q"><span class="chk">☐</span> <b>Q29 epoll 惊群 / ONESHOT</b><div class="ans">现代内核 epoll/accept 惊群<b>都已解决</b>（4.5+ EPOLLEXCLUSIVE）；ONESHOT 作用是<b>一个 fd 同一时刻只被一个线程操作</b>（防多 worker 抢同一 fd 乱序），不是防惊群。</div></div>
+<div class="q"><span class="chk">☐</span> <b>Q30 return / pthread_exit / 子线程 return</b><div class="ans">主线程 return = exit()，<b>整个进程终止</b>；主线程 pthread_exit 只退自己，其他线程继续（进程等最后一个线程退出）；<b>子线程 return == pthread_exit()</b>。</div></div>
+<div class="q"><span class="chk">☐</span> <b>Q31 协程 / 用户态内核态切换</b><div class="ans">协程用户态调度、内核不可见；切换开销远小于内核线程；系统调用/中断触发用户态→内核态，切换开销高，高并发尽量减少。</div></div>
+</div>
+
+<!-- ======================= 板块三 项目1 ======================= -->
+<div class="section">
+<h2>板块三　简历项目一 · V4L2 摄像头（32 题）</h2>
+
+<div class="box">
+<b>30 秒概述（背熟）</b>
+<p>我做了一个基于 RK3568 的 V4L2 摄像头项目。用 mmap 零拷贝走完 8 步 ioctl 采集，YUYV 帧做整数定点转 RGB 后用 libjpeg 存 jpg。为了让没硬件时也能验证，我把帧源抽象成接口、用条件编译切真假帧源；再用生产者消费者 + 环形队列把采集和存图解耦。做了 100 帧稳定性测试不丢帧、valgrind 零泄漏。真机上用同一份代码 -DFAKE_CAPTURE=0 拍出 5 张真实 jpg，处理链一行没改。</p>
+</div>
+
+<h3>3.1 V4L2 基础与图像格式（Q1–Q6）</h3>
+<div class="q"><span class="chk">☐</span> <b>Q1 V4L2 是什么 / 为什么不用 read</b><div class="ans">Linux 视频设备<b>统一的用户态 API 框架</b>；read 每帧要内核→用户拷贝、开销大，且需协商分辨率/格式、维护缓冲队列，所以主流用 mmap。<b>不是"不能 read"</b>。</div></div>
+<div class="q"><span class="chk">☐</span> <b>Q2 三种 IO 方式</b><div class="ans">read/write（一次拷贝，简单开销大）；<b>mmap（内核缓冲映射到用户态，零拷贝，主流）</b>；userptr（用户态分配内存交内核写，要求高）。</div></div>
+<div class="q"><span class="chk">☐</span> <b>Q3 YUYV 内存布局 / 一帧多大</b><div class="ans">Y0 U0 Y1 V0，<b>4 字节 2 像素</b>（两个像素共用一组 UV，4:2:2）；640×480 一帧 = <b>614400 字节</b>。</div></div>
+<div class="q"><span class="chk">☐</span> <b>Q4 YUV 比 RGB 省多少 / 为什么整数运算</b><div class="ans">YUYV 2 字节/像素 vs RGB 3 字节/像素，<b>省 1/3</b>（因每两像素共用 UV）；浮点开销大，<b>系数先 ×256、结果右移 8 位还原</b>，精度损失 ≤1/256；<b>红跟 V、蓝跟 U</b>（359*v / 454*u）。</div></div>
+<div class="q"><span class="chk">☐</span> <b>Q5 full-range vs BT.601 limited-range</b><div class="ans">测试帧用 full-range（Y 0–255）；<b>真摄像头多 limited-range（Y 16–235）</b>，需 Y 先减 16、换系数 298/409/100/208/516，否则画面偏灰/偏色。我的实测白纸+黑物对照确认非系数问题（环境光），但原理要会讲。</div></div>
+<div class="q"><span class="chk">☐</span> <b>Q6 MJPEG vs YUYV，为什么选 YUYV</b><div class="ans">MJPEG 压缩帧需解码；YUYV 原始帧直接对接转换函数、链路最短；我的 UVC 摄像头实测 YUYV 640×480@30fps。</div></div>
+
+<h3>3.2 采集流程 8 步（Q7–Q13）</h3>
+<div class="box">
+<b>Q7 完整 8 步（默写）</b>
+<p>open → VIDIOC_QUERYCAP → VIDIOC_S_FMT → VIDIOC_REQBUFS → VIDIOC_QUERYBUF + mmap → VIDIOC_QBUF（全部入队）→ VIDIOC_STREAMON → 循环{ VIDIOC_DQBUF → 处理 → VIDIOC_QBUF } → VIDIOC_STREAMOFF → munmap → close</p>
+</div>
+<div class="q"><span class="chk">☐</span> <b>Q8 QUERYCAP 查什么</b><div class="ans">V4L2_CAP_VIDEO_CAPTURE（是否采集设备）、V4L2_CAP_STREAMING（是否支持流式 IO）。注意用 CAP 宏，<b>不是 BUF_TYPE 宏</b>。</div></div>
+<div class="q"><span class="chk">☐</span> <b>Q9 S_FMT 后为什么读回</b><div class="ans"><b>驱动会改写你的请求</b>（如请求 1920×1080 给 1280×720），不确认后面全错。</div></div>
+<div class="q"><span class="chk">☐</span> <b>Q10 requestbuffers 字段 / m.offset 在哪</b><div class="ans">v4l2_requestbuffers：<b>count / type / memory，没有 offset</b>；v4l2_buffer：index / bytesused / length / <b>m.offset</b>。</div></div>
+<div class="q"><span class="chk">☐</span> <b>Q11 mmap 怎么映射</b><div class="ans">mmap(NULL, buf.length, PROT_READ|PROT_WRITE, MAP_SHARED, fd, buf.m.offset)；失败返 <b>MAP_FAILED</b> 不是 NULL。</div></div>
+<div class="q"><span class="chk">☐</span> <b>Q12 DQBUF 后为什么必须 QBUF</b><div class="ans">缓冲被出队后不归还，几轮后缓冲耗尽、DQBUF 阻塞卡死。</div></div>
+<div class="q"><span class="chk">☐</span> <b>Q13 STREAMON/OFF / stream_on 标志</b><div class="ans">STREAMON 启动采集、STREAMOFF 停止；cleanup 里只在 stream_on 时关流，避免前面步骤失败时无意义调用。</div></div>
+
+<h3>3.3 图像处理与落盘（Q14–Q17）</h3>
+<div class="q"><span class="chk">☐</span> <b>Q14 yuyv_to_rgb 核心逻辑</b><div class="ans">每 4 字节出 2 像素；y0=p[0],u=p[1]-128,y1=p[2],v=p[3]-128；r=359*v&gt;&gt;8, g=(88u+183v)&gt;&gt;8, b=454*u&gt;&gt;8；q+=6。</div></div>
+<div class="q"><span class="chk">☐</span> <b>Q15 libjpeg 九步</b><div class="ans">jpeg_compress_struct cinfo + jpeg_error_mgr jerr → <b>cinfo.err=jpeg_std_error(&amp;jerr)</b>（第一步挂错误）→ jpeg_create_compress → jpeg_stdio_dest → 填 image_width/height/input_components=3/in_color_space=JCS_RGB → set_defaults + set_quality → start_compress → 循环 <b>jpeg_write_scanlines</b> → finish/destroy + fclose。</div></div>
+<div class="q"><span class="chk">☐</span> <b>Q16 write_scanlines 为什么一行喂 / stride</b><div class="ans">一次一行，row 指向第 N 行 RGB 起始；stride = w*3（3 通道）。</div></div>
+<div class="q"><span class="chk">☐</span> <b>Q17 换帧源不动处理代码怎么做到</b><div class="ans">image_proc 只吃"一块 YUYV 缓冲 + 宽高"，帧源通过接口对接——换设备不改业务代码。</div></div>
+
+<h3>3.4 工程化设计（Q18–Q22）</h3>
+<div class="q"><span class="chk">☐</span> <b>Q18 FAKE_CAPTURE 怎么实现 / 为什么</b><div class="ans">#ifndef FAKE_CAPTURE #define 1；命令行 -DFAKE_CAPTURE=0 覆盖；假帧源用 gen_test_frame 生成彩条，无硬件也能验证整条数据流。</div></div>
+<div class="q"><span class="chk">☐</span> <b>Q19 条件编译为什么放接口内部</b><div class="ans"><b>循环体零 #if</b>，调用方不知道帧从哪来；切换模式只改一处，后续加功能也只改一处——面向接口编程。</div></div>
+<div class="q"><span class="chk">☐</span> <b>Q20 image_proc 模块化</b><div class="ans">.h 放声明 + include guard + 契约注释（0成功/非0失败，rgb 调用方分配）；.c 放实现，clamp255 保持 static。</div></div>
+<div class="q"><span class="chk">☐</span> <b>Q21 背压/上限</b><div class="ans">不能无限缓冲内存；写缓冲超上限就按背压关闭，保护内存。</div></div>
+<div class="q"><span class="chk">☐</span> <b>Q22 印象最深的坑</b><div class="ans"><b>AI 生成的代码也有 bug</b>——从别的 AI 搜来代码跟着敲，review 出 5 个 bug（uint8_t 少*、fopen 漏、jpeg_std_error 少调用、y1=p[1]、malloc 失败没 return）；后来自己写又手滑 3 处。<b>过手敲 + 逐行审查 + 编译验证，比"AI 说对"可靠</b>。</div></div>
+
+<h3>3.5 多线程（Q23–Q28）+ 硬件（Q29–Q32）</h3>
+<div class="q"><span class="chk">☐</span> <b>Q23 多线程架构</b><div class="ans">采集线程塞帧 → 4 槽环形队列 → 编码线程存图；存图不阻塞采集。</div></div>
+<div class="q"><span class="chk">☐</span> <b>Q24 为什么两个条件变量</b><div class="ans">not_empty 唤醒消费者、not_full 唤醒生产者，分工明确。</div></div>
+<div class="q"><span class="chk">☐</span> <b>Q25 复用缓冲经典坑</b><div class="ans">mmap 缓冲是驱动复用的，<b>指针直接入队消费者还没处理就被下一帧覆盖</b>；必须 memcpy 拷进队列自己的槽位。</div></div>
+<div class="q"><span class="chk">☐</span> <b>Q26 线程优雅退出</b><div class="ans">stop=1 + 双 cond_broadcast + pthread_join；<b>消费者退出必须有 break</b>（否则 count 变负死循环）；join 的是线程不是 cond。</div></div>
+<div class="q"><span class="chk">☐</span> <b>Q27 怎么证明真并行</b><div class="ans">time 输出 <b>user &gt; real</b>（多核 CPU 时间累加超墙钟）；单线程 user 一定 ≤ real；<b>user≈real 不能反推单线程</b>。</div></div>
+<div class="q"><span class="chk">☐</span> <b>Q28 valgrind 验证什么</b><div class="ans">84 allocs / 84 frees 配平，exit 时 0 bytes、0 errors——无内存泄漏。</div></div>
+<div class="q"><span class="chk">☐</span> <b>Q29 为什么 RK3568</b><div class="ans">与 RK3566 在采集/编码能力上完全相同（四核 A55/1TOPS NPU/1080p@60 H.264 硬编），但安防视觉主流平台、资料生态更好、岗位对口度更高。</div></div>
+<div class="q"><span class="chk">☐</span> <b>Q30 板子配置为什么够用</b><div class="ans">正点原子 AtomPi-CA1，2GB+32GB eMMC；单帧 YUYV 640×480 才 614KB，2GB 内存绰绰有余；32GB 装 Debian+工具链+存图够用。</div></div>
+<div class="q"><span class="chk">☐</span> <b>Q31 UVC 为什么即插即用</b><div class="ans">UVC 是 Linux 内置标准驱动，不需厂商驱动，直接生成 /dev/video；MIPI 摄像头要适配设备树 + 配 ISP，增加调试成本。</div></div>
+<div class="q"><span class="chk">☐</span> <b>Q32 30 秒概述</b><div class="ans">见本板块开头框——练到 40 秒内、关键词齐全。</div></div>
+</div>
+
+<!-- ======================= 板块四 项目2 ======================= -->
+<div class="section">
+<h2>板块四　简历项目二 · TCP 服务器（v1→v4+）</h2>
+
+<div class="box">
+<b>开场 30 秒（背熟）</b>
+<p>我做了一个 TCP 服务器，从最基础的单连接版本一路演进到 epoll + 线程池的高并发架构。v1 一次只能服务一个客户端；v2 用多线程实现并发；v3 改成线程池避免频繁创建线程；v4 用 epoll 把 IO 等待交给内核、线程池只做处理；v4+ 加了 ET 边沿触发和 EPOLLOUT 写事件，解决慢客户端被误杀的问题。每一步都是在前一版瓶颈上做的针对性优化。</p>
+</div>
+
+<h3>4.1 演进表（一眼看懂）</h3>
+<table>
+<tr><th>版本</th><th>核心</th><th>解决的问题</th></tr>
+<tr><td>v1</td><td>阻塞单连接</td><td>一次只能服务一个客户端</td></tr>
+<tr><td>v2</td><td>一连接一线程</td><td>并发，但连接多时线程数失控</td></tr>
+<tr><td>v3</td><td>线程池 + 环形任务队列</td><td>避免每连接建线程的开销</td></tr>
+<tr><td>v4</td><td>epoll + 线程池</td><td>IO 等待与业务处理解耦，少量线程扛海量连接</td></tr>
+<tr><td>v4+</td><td>ET + EPOLLONESHOT + EPOLLOUT</td><td>减少事件次数；慢客户端不被误杀</td></tr>
+</table>
+
+<h3>4.2 逐版本要点 + 高频追问</h3>
+<div class="q"><span class="chk">☐</span> <b>v1 阻塞单连接</b><div class="ans">socket→setsockopt(SO_REUSEADDR)→bind→listen→accept→recv/send；不开 SO_REUSEADDR 时 TIME_WAIT 无法重启。</div></div>
+<div class="q"><span class="chk">☐</span> <b>v2 一连接一线程</b><div class="ans">accept 后 pthread_create；每个连接独立线程；<b>线程栈默认 8MB，连接多会爆炸</b>。</div></div>
+<div class="q"><span class="chk">☐</span> <b>v3 线程池</b><div class="ans">固定 N 个 worker + 环形任务队列 + mutex/cond；<b>cond_wait 用 while 防虚假唤醒</b>；优雅退出 stop + broadcast + join。</div></div>
+<div class="q"><span class="chk">☐</span> <b>v4 epoll + 线程池</b><div class="ans">epoll_wait 只在主线程，就绪 fd 入队，worker 做 IO；<b>EPOLLONESHOT 保证一个 fd 同一时刻只被一个线程操作</b>，worker 处理完必须 EPOLL_CTL_MOD 重新 ARM。</div></div>
+<div class="q"><span class="chk">☐</span> <b>v4+ ET + EPOLLOUT</b><div class="ans">ET 只在边沿通知一次，<b>必须非阻塞 fd + 循环读到 EAGAIN</b>；send 遇 EAGAIN 时挂每连接写缓冲 + 注册 EPOLLOUT，等可写再续发，避免误杀慢客户端；EPOLLONESHOT 重新 ARM 要带上 EPOLLOUT 标志。</div></div>
+
+<h3>4.3 跨版本高频问</h3>
+<div class="q"><span class="chk">☐</span> 为什么 epoll 不用 select/poll？—— fd 上限、全量拷贝、O(n) 遍历 vs 内核就绪链表</div>
+<div class="q"><span class="chk">☐</span> 粘包分包怎么处理？—— 长度字段/定长/分隔符（项目是行式回声，无应用层协议）</div>
+<div class="q"><span class="chk">☐</span> 慢客户端 send 阻塞占 worker 怎么办？—— EPOLLOUT + 每连接写缓冲（v4+ 已实现）</div>
+<div class="q"><span class="chk">☐</span> 能扛多少并发？瓶颈在哪？—— 连接数上万没问题；同时处理请求数≈线程池大小，应对齐 CPU 核数</div>
+<div class="q"><span class="chk">☐</span> 线程池任务队列怎么同步？—— mutex + cond，while 等待，stop+broadcast+join 优雅退出</div>
+
+<h3>4.4 踩坑实录（面试讲出来有细节）</h3>
+<div class="q"><span class="chk">☐</span> ET 版事件循环用 break 退出 for → 同批其他就绪 fd 被丢弃，改 continue</div>
+<div class="q"><span class="chk">☐</span> worker 遇 EAGAIN 用 continue 跳过重挂 → 连接假死；必须穿透到 re-ARM</div>
+<div class="q"><span class="chk">☐</span> worker 里 break 直接杀线程 → 整个 worker 没了</div>
+<div class="q"><span class="chk">☐</span> flush_out 里 if(errno=EAGAIN) 赋值恒真 → 真错永不处理，改 ==</div>
+<div class="q"><span class="chk">☐</span> rearm(fd,0) 硬编码抹掉 EPOLLOUT → 挂起写缓冲永不发，改按 used 决定</div>
+<div class="q"><span class="chk">☐</span> 三终端验证慢客户端：发 6000 字节睡 4 秒不读 → 数据完整回收 equal=True、其他客户端不受影响</div>
+
+<h3>4.5 自测 12 题（能口述才算过）</h3>
+<div class="q"><span class="chk">☐</span> Q1–Q4　基础 socket 四连（字节序 / SO_REUSEADDR / listen  backlog / accept）</div>
+<div class="q"><span class="chk">☐</span> Q5–Q6　多线程版线程创建与回收</div>
+<div class="q"><span class="chk">☐</span> Q7　LT vs ET</div>
+<div class="q"><span class="chk">☐</span> Q8　两个 v4l2 结构体辨析（此题属项目1，交叉复习）</div>
+<div class="q"><span class="chk">☐</span> Q9　epoll 惊群 / ONESHOT 主客体</div>
+<div class="q"><span class="chk">☐</span> Q10　并发瓶颈</div>
+<div class="q"><span class="chk">☐</span> Q11　EPOLLOUT 为何按需注册 + 背压</div>
+<div class="q"><span class="chk">☐</span> Q12　怎么证明 EPOLLOUT 生效</div>
+</div>
+
+<!-- ======================= 板块五 易错集锦 ======================= -->
+<div class="section">
+<h2>板块五　易错集锦（16 题 · 历史上答砸/打错的）</h2>
+<p class="small">这 16 题是历史上反复答错或手滑打错过的题目，优先脱稿过一遍。</p>
+
+<h3>5.1 系统编程 8 题</h3>
+<div class="q"><span class="chk">☐</span> <b>1 四元组而非"四进程组"</b><div class="ans">源IP+源端口+目的IP+目的端口，术语错了显得概念不清。</div></div>
+<div class="q"><span class="chk">☐</span> <b>2 第三次握手能带数据</b><div class="ans">有风险的是第一次 SYN 带数据；"第三次带数据有风险"说反了。</div></div>
+<div class="q"><span class="chk">☐</span> <b>3 user≈real 不能反推单线程</b><div class="ans">只能说明无明显多核并行；<b>user&gt;real 才是并行硬证据</b>。</div></div>
+<div class="q"><span class="chk">☐</span> <b>4 现代内核 epoll/accept 惊群都已解决</b><div class="ans">说"accept 惊群没解决"暴露对内核演进不熟；4.5+ 有 EPOLLEXCLUSIVE。</div></div>
+<div class="q"><span class="chk">☐</span> <b>5 ONESHOT 主客体别反</b><div class="ans">"一个 fd 只被一个线程操作"，不是"一个线程只操作一个 fd"；且 ONESHOT 不是防惊群机制。</div></div>
+<div class="q"><span class="chk">☐</span> <b>6 主线程 return vs pthread_exit</b><div class="ans">return=exit() 全进程终止；pthread_exit 只退自己，子线程 return==pthread_exit()。</div></div>
+<div class="q"><span class="chk">☐</span> <b>7 System V sem 独特价值</b><div class="ans">信号量集 + semop 原子多操作 + SEM_UNDO 崩溃回滚；"多进程就必须 System V"太绝对（POSIX sem_open 也能跨进程）。</div></div>
+<div class="q"><span class="chk">☐</span> <b>8 死锁解法优先级</b><div class="ans">定序 &gt; trylock 回退 &gt; 一次性申请全部。</div></div>
+
+<h3>5.2 项目一 8 题</h3>
+<div class="q"><span class="chk">☐</span> <b>9 8 步流程别漏 QBUF / S_FMT 读回</b><div class="ans">DQBUF 后必须 QBUF；S_FMT 后读回确认。</div></div>
+<div class="q"><span class="chk">☐</span> <b>10 两个 buffer 结构体 / offset 归属</b><div class="ans">requestbuffers 无 offset；m.offset 在 v4l2_buffer。</div></div>
+<div class="q"><span class="chk">☐</span> <b>11 定点化因果链 + range</b><div class="ans">系数×256→整数乘→右移8位还原；不写×256就解释不了为什么右移8位。full vs limited range。</div></div>
+<div class="q"><span class="chk">☐</span> <b>12 libjpeg 字段名拼写</b><div class="ans">jpeg_set_defaults / jpeg_write_scanlines / input_components / cinfo——白板写错扣分（口头默写多次拼错）；<b>mpi-&gt;encode_send_frame() 是函数指针形式</b>。</div></div>
+<div class="q"><span class="chk">☐</span> <b>13 条件编译边界</b><div class="ans">只放接口内部，循环体零 #if。</div></div>
+<div class="q"><span class="chk">☐</span> <b>14 复用缓冲必须 memcpy</b><div class="ans">指针直接入队会被下一帧覆盖，5 张图全一样。</div></div>
+<div class="q"><span class="chk">☐</span> <b>15 消费者退出必须有 break</b><div class="ans">漏 break → count 变负 → 无限循环，join 永远卡住。</div></div>
+<div class="q"><span class="chk">☐</span> <b>16 I 帧"独立解码"不是"独立编码"</b><div class="ans">I 帧本身编码好了，特性是不依赖别的帧就能解码还原画面。</div></div>
+</div>
+
+<!-- ======================= 板块六 打卡表 ======================= -->
+<div class="section">
+<h2>板块六　背诵打卡表</h2>
+<p class="small">每轮背诵后填写日期与结果。⚠️ = 卡壳，下一轮优先重背。</p>
+<table>
+<tr><th>板块</th><th>题量</th><th>第1轮</th><th>第2轮</th><th>第3轮</th><th>备注</th></tr>
+<tr><td>一 C 语言九模块</td><td>9 模块</td><td>☐</td><td>☐</td><td>☐</td><td></td></tr>
+<tr><td>一 C 盲写★</td><td>7 题</td><td>☐</td><td>☐</td><td>☐</td><td></td></tr>
+<tr><td>一 C 铁律</td><td>4 条</td><td>☐</td><td>☐</td><td>☐</td><td></td></tr>
+<tr><td>二 进程与信号</td><td>6 题</td><td>☐</td><td>☐</td><td>☐</td><td></td></tr>
+<tr><td>二 IPC</td><td>6 题</td><td>☐</td><td>☐</td><td>☐</td><td></td></tr>
+<tr><td>二 线程同步</td><td>7 题</td><td>☐</td><td>☐</td><td>☐</td><td></td></tr>
+<tr><td>二 网络并发</td><td>6 题</td><td>☐</td><td>☐</td><td>☐</td><td></td></tr>
+<tr><td>二 高频八股</td><td>6 题</td><td>☐</td><td>☐</td><td>☐</td><td></td></tr>
+<tr><td>三 项目1 基础与格式</td><td>6 题</td><td>☐</td><td>☐</td><td>☐</td><td></td></tr>
+<tr><td>三 项目1 采集8步</td><td>7 题</td><td>☐</td><td>☐</td><td>☐</td><td></td></tr>
+<tr><td>三 项目1 图像处理</td><td>4 题</td><td>☐</td><td>☐</td><td>☐</td><td></td></tr>
+<tr><td>三 项目1 工程化</td><td>5 题</td><td>☐</td><td>☐</td><td>☐</td><td></td></tr>
+<tr><td>三 项目1 多线程硬件</td><td>10 题</td><td>☐</td><td>☐</td><td>☐</td><td></td></tr>
+<tr><td>四 项目2 演进表</td><td>5 版</td><td>☐</td><td>☐</td><td>☐</td><td></td></tr>
+<tr><td>四 项目2 高频问</td><td>5 题</td><td>☐</td><td>☐</td><td>☐</td><td></td></tr>
+<tr><td>四 项目2 踩坑</td><td>6 条</td><td>☐</td><td>☐</td><td>☐</td><td></td></tr>
+<tr><td>五 易错集锦</td><td>16 题</td><td>☐</td><td>☐</td><td>☐</td><td></td></tr>
+</table>
+
+<div class="box">
+<b>背诵纪律</b>
+<p>① 先盖答案口述，再对照——"看懂"不等于"讲得出"。</p>
+<p>② 卡壳标 ⚠️，下一轮优先；连续两轮过的题可以降低频率。</p>
+<p>③ 红榜 16 题（板块五）必须脱稿——历史上答砸过的，面试官最爱追问。</p>
+<p>④ 30 秒概述（项目1、项目2 各一段）录音计时，超 40 秒就砍。</p>
+</div>
+
+<div class="noprint" style="margin-top:20pt;text-align:center;color:#888;font-size:9pt;">
+浏览器打开本文件 → Ctrl+P → 目标选"另存为 PDF"或直接打印（A4）
+</div>
+
+</div>
+</body>
+</html>
